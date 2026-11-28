@@ -207,9 +207,8 @@ module Tep
       pos
     end
 
-    # Read a JSON-quoted string at `pos` and return its decoded contents
-    # (no surrounding quotes). Decodes the same escape sequences that
-    # `escape` produces. Returns "" on malformed input.
+    # Read the contents of a JSON string at `pos` and decode the escapes
+    # produced by `escape`. Return UTF-8 even when the input is binary.
     def self.parse_str_value(s, pos)
       pos = Json.skip_ws(s, pos)
       if pos >= s.length || s[pos] != "\""
@@ -220,11 +219,11 @@ module Tep
       while pos < s.length
         c = s[pos]
         if c == "\""
-          return out
+          break
         end
         if c == "\\"
           if pos + 1 >= s.length
-            return out
+            break
           end
           esc = s[pos + 1]
           if esc == "\""
@@ -274,7 +273,7 @@ module Tep
           pos += 1
         end
       end
-      out
+      out.empty? ? "" : out.force_encoding("UTF-8")
     end
 
     def self.hex_nibble(c)

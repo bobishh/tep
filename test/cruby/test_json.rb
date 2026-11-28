@@ -38,6 +38,10 @@ class TestJson < TepTest
       Tep::Json.get_str(req.raw_body, "name")
     end
 
+    post '/parse_utf8' do
+      "Draft · " + Tep::Json.get_str(req.raw_body.b, "name")
+    end
+
     post '/parse_int' do
       res.headers["Content-Type"] = "text/plain"
       Tep::Json.get_int(req.raw_body, "n").to_s
@@ -100,6 +104,18 @@ class TestJson < TepTest
   def test_get_str_missing_returns_empty
     res = post("/parse_str", '{"other":"value"}')
     assert_equal "", res.body.strip
+  end
+
+  def test_get_str_decodes_utf8_from_binary_input
+    res = post("/parse_utf8", '{"name":"Сохрани цитаты 📝"}')
+    assert_equal "200", res.code
+    assert_equal "Draft · Сохрани цитаты 📝".b, res.body.b
+  end
+
+  def test_get_str_decodes_empty_string_from_binary_input
+    res = post("/parse_utf8", '{"name":""}')
+    assert_equal "200", res.code
+    assert_equal "Draft · ".b, res.body.b
   end
 
   def test_get_int

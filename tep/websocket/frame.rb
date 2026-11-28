@@ -35,7 +35,7 @@ module Tep
       # Build the unmasked server-side wire bytes. Length-encoding
       # picks the smallest form that fits the payload. No mask.
       def encode_unmasked
-        head = ""
+        head = "".b
         b0 = (@fin ? 0x80 : 0x00) | (@opcode & 0x0f)
         head = head + Frame.byte_to_chr(b0)
 
@@ -54,7 +54,7 @@ module Tep
             i -= 1
           end
         end
-        head + @payload
+        head + @payload.b
       end
 
       # Convert a single byte value (0..255) to a 1-char String.
